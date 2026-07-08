@@ -1,82 +1,68 @@
-# Task 4 - Banking System in C++
+# Safe & Secure Banking System in C++
 
-A production-ready Object-Oriented Banking System developed in C++17. It manages secure account operations, transfers, persistent flat-file storage, custom error hierarchies, and transaction logging.
+An optimized, single-file CLI Banking System developed in C++17. It features secure owner details, SHA-256 PIN hashing, account balance deposit/withdrawal operations, inter-account transfers, detailed transaction log files, and input validations.
 
 ---
 
-## Folder Structure
+## File Structure
 
 ```
-Task-4-Banking-System-CPP/
-├── src/
-│   ├── main.cpp         # Interactive CLI application
-│   ├── Account.h        # Account class declaration (member variables & properties)
-│   ├── Account.cpp      # Account methods, serialization, and SHA-256
-│   ├── Bank.h           # Bank class declaration (data operations & states)
-│   ├── Bank.cpp         # Bank registration, transfers, and file DB
-│   ├── Exceptions.h     # Custom banking exception classes
-│   ├── Logger.h         # Structured logging configuration declaration
-│   ├── Logger.cpp       # Log writer thread-safe class implementation
-│   ├── Validation.h     # Input validation checks declaration
-│   └── Validation.cpp   # Input validation checks implementation
-├── tests/
-│   └── test_bank.cpp    # Comprehensive test suite covering all banking operations
-├── Makefile             # Portable build file for MinGW/g++ compilation
-└── README.md            # This documentation file
+CodeAlpha_BankingSystem/
+├── bankingsystem.cpp  # Main single-file interactive banking system portal
+├── Makefile           # Portable build file for project compilation
+└── README.md          # Project documentation
 ```
 
 ---
 
 ## Dependencies
 
-- **Compiler**: `g++` with C++17 support (like MinGW-w64 on Windows).
-- **Make**: `mingw32-make` or standard `make` utility.
-- **Runtimes**: C++ standard libraries (`iostream`, `fstream`, `sstream`, `chrono`, `random`, `algorithm`, `vector`, `iomanip`, `mutex`).
+- **Compiler**: `g++` supporting C++17 (e.g. MinGW-w64 on Windows or GCC on Linux/macOS).
+- **Runtimes**: C++ standard libraries (`iostream`, `fstream`, `sstream`, `string`, `vector`, `exception`, `chrono`, `iomanip`, `random`, `algorithm`, `regex`, `limits`, `cstdlib`, `cctype`, `cstdint`, `cmath`).
 
 ---
 
 ## Installation & Build Instructions
 
-1. **Prerequisites**:
-   Ensure `g++` and `make` (or `mingw32-make`) are configured in your system environment PATH.
+1. **Verify Developer Tools**:
+   Ensure `g++` is available in your PATH:
    ```powershell
    g++ --version
-   mingw32-make --version
    ```
 
-2. **Build the Main Application**:
-   Compile the source files to produce the `banking_system.exe` binary:
-   ```powershell
-   mingw32-make
-   ```
-
-3. **Build the Unit Tests**:
-   Compile the test harness to produce the `test_bank.exe` binary:
-   ```powershell
-   mingw32-make test
-   ```
+2. **Build the Application**:
+   - **Using Make**:
+     ```powershell
+     mingw32-make
+     ```
+   - **Direct Compilation (Windows)**:
+     ```powershell
+     g++ -std=c++17 -Wall -Wextra bankingsystem.cpp -o bankingsystem.exe
+     ```
+   - **Direct Compilation (Linux/macOS)**:
+     ```bash
+     g++ -std=c++17 -Wall -Wextra bankingsystem.cpp -o bankingsystem
+     ```
 
 ---
 
 ## Execution Instructions
 
-1. **Run the Banking Application**:
-   Launch the interactive command line banking portal:
-   ```powershell
-   .\banking_system.exe
-   ```
-
-2. **Run the Test Suite**:
-   Run the automated unit assertions:
-   ```powershell
-   .\test_bank.exe
-   ```
+1. **Run the Portal**:
+   Launch the command line interactive terminal:
+   - **Windows**:
+     ```powershell
+     .\bankingsystem.exe
+     ```
+   - **Linux/macOS**:
+     ```bash
+     ./bankingsystem
+     ```
 
 ---
 
-## Core System Architecture
+## Security & Architectural Design
 
-1. **Data Persistence**: Account records are saved to `accounts.dat` in a standardized CSV format. Transactions are recorded in `transactions.log`.
-2. **Security**: PIN codes are hashed using a standard C++ implementation of the **SHA-256** cryptographic algorithm. Plaintext PINs are never stored.
-3. **Robust Input Filtering**: Validates account numbers (exactly 6 digits), PINs (exactly 4 digits), names (only letters and spaces, 2-50 chars), and deposit bounds.
-4. **Custom Exception Design**: Custom inheritance hierarchy (`BankingException` -> `AuthenticationException`, `InsufficientFundsException`, `AccountNotFoundException`, `ValidationException`) ensuring granular fault detection.
+1. **SHA-256 PIN Protection**: Account PINs are protected via standard SHA-256 cryptographic hashing. Plaintext PINs are never persisted.
+2. **Double Entry Logging**: Bank transactions are logged in a flat CSV-formatted log file `transactions.log` containing time stamps, transaction types, source, destination, and amount.
+3. **Data Integrity & Validations**: Numeric and character field inputs are validated before execution to prevent system corruption. Flat files `accounts.dat` contain serialized customer records.
