@@ -157,7 +157,7 @@ public:
 bool Validation::isValidName(const std::string& name) {
     if (name.length() < 2 || name.length() > 50) return false;
     return std::all_of(name.begin(), name.end(), [](char c) {
-        return std::isalpha(c) || std::isspace(c);
+        return std::isalpha(static_cast<unsigned char>(c)) || std::isspace(static_cast<unsigned char>(c));
     });
 }
 
@@ -385,9 +385,13 @@ void Bank::loadAccounts() {
     std::string line;
     while (std::getline(file, line)) {
         if (line.empty()) continue;
-        Account acc;
-        acc.deserialize(line);
-        accounts.push_back(acc);
+        try {
+            Account acc;
+            acc.deserialize(line);
+            accounts.push_back(acc);
+        } catch (const std::exception& e) {
+            Logger::getInstance().error("Failed to deserialize account record (corrupted line skipped): " + std::string(e.what()));
+        }
     }
     file.close();
     Logger::getInstance().info("Accounts loaded from database successfully. Count: " + std::to_string(accounts.size()));
@@ -575,6 +579,8 @@ void Bank::deleteAccount() {
     
     std::string accNum = loggedInAccount->getAccountNumber();
     
+    recordTransaction("ACCOUNT_DELETION", 0.0);
+    
     accounts.erase(
         std::remove_if(accounts.begin(), accounts.end(), [&](const Account& a) {
             return a.getAccountNumber() == accNum;
@@ -583,7 +589,6 @@ void Bank::deleteAccount() {
     );
     
     saveAccounts();
-    recordTransaction("ACCOUNT_DELETION", 0.0);
     Logger::getInstance().info("Account deleted successfully: AccNum=" + accNum);
     loggedInAccount = nullptr;
 }
